@@ -1,131 +1,52 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>GTA 6 - MIRPUR CITY</title>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>SIMPLE GTA</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;touch-action:none}
+*{margin:0;padding:0;box-sizing:border-box}
 body{background:#000;overflow:hidden;font-family:Arial;color:#fff}
-#cv{position:fixed;inset:0;width:100vw;height:100vh;background:#2a5a2a}
-.hud{position:fixed;z-index:20;background:rgba(0,0,0,.65);border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px}
-#hudL{top:10px;left:10px}#hudR{top:10px;right:10px;text-align:right;font-size:12px}
-.bar{width:80px;height:7px;background:#333;border-radius:10px;overflow:hidden;display:inline-block}
-.bar i{display:block;height:100%;background:#00ff00}
-#start{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 20%,#0a3d1a,#000 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#start h1{font-size:62px;line-height:.9;text-shadow:0 8px 0 #007a00}
-#start h1 span{color:#00ff00}#start h2{color:#ffcc00;letter-spacing:6px;font-size:26px}
-#start p{color:#aaa;font-size:13px;line-height:1.6;margin:10px}
-#playBtn{background:#00ff00;border:none;padding:15px 65px;font-size:25px;font-weight:900;border-radius:14px;box-shadow:0 8px 0 #006600;cursor:pointer}
-#joy{position:fixed;left:18px;bottom:22px;width:112px;height:112px;background:rgba(255,255,255,.12);border:2px solid #fff;border-radius:50%;z-index:20}
-#knob{position:absolute;left:36px;top:36px;width:40px;height:40px;background:#00cc00;border-radius:50%}
-.btn{position:fixed;bottom:28px;z-index:20;border:none;border-radius:14px;padding:15px 17px;font-weight:900;font-size:15px;color:#fff}
-#fire{right:18px;background:#e00}#carBtn{right:110px;background:#00aaff}#gunBtn{right:205px;background:#ffaa00;color:#000}
-#optBtn{position:fixed;right:18px;bottom:105px;z-index:20;background:rgba(0,0,0,.6);color:#fff;border:1px solid #fff;border-radius:50%;width:42px;height:42px;font-size:18px}
-#optPanel{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center}
-#optPanel .box{background:#111;border:1px solid #00ff00;border-radius:16px;padding:20px;width:290px}
-#optPanel button{width:100%;margin-top:12px;padding:11px;background:#00ff00;border:none;border-radius:10px;font-weight:900}
+#cv{width:100vw;height:100vh;display:block;background:#2a5a2a}
+#hud{position:fixed;top:10px;left:10px;background:#000;padding:8px 12px;border-radius:10px;font-weight:bold;z-index:10}
+#start{position:fixed;inset:0;background:#001a00;z-index:99;text-align:center;padding-top:120px}
+#start h1{font-size:55px;color:#00ff00}
+#start button{padding:15px 60px;font-size:25px;background:#00ff00;border:none;border-radius:12px;font-weight:bold;margin-top:20px}
+#joy{position:fixed;left:20px;bottom:20px;width:110px;height:110px;background:rgba(255,255,255,.2);border:2px solid #fff;border-radius:50%;z-index:10}
+#knob{position:absolute;left:35px;top:35px;width:40px;height:40px;background:#00ff00;border-radius:50%}
+#fire{position:fixed;right:20px;bottom:30px;padding:16px 20px;background:#f00;color:#fff;border:none;border-radius:12px;font-weight:bold;z-index:10}
 </style></head><body>
-<div class="hud" id="hudL">💰 $<span id="money">0</span> ❤️ <span id="hpT">100</span> <span class="bar"><i id="hpBar" style="width:100%"></i></span> <span id="wanted"></span></div>
-<div class="hud" id="hudR">🪙 <b id="coinT">0</b>/10 💀 <b id="killT">0</b><br><small id="missionT">MISSION: 10 Coins - $500</small><br><small id="timeT">☀️ DIN | SUNNY</small></div>
-<div id="start"><h1>GTA <span>6</span></h1><h2>MIRPUR CITY</h2><p>Map • 24 Buildings • 40 Log • 10 Enemy<br>5 Cars • 3 Guns • Coins • Mission • Day/Night</p><button id="playBtn" onclick="startGame()">▶ PLAY</button><p style="color:#555">AK-48 STUDIO • REHMAN ALI</p></div>
-<button id="optBtn" onclick="toggleOpt()">⚙️</button>
-<div id="optPanel" onclick="toggleOpt()"><div class="box" onclick="event.stopPropagation()"><h3 style="color:#00ff00;text-align:center">⚙️ OPTIONS</h3><p id="optInfo" style="font-size:13px;line-height:2"></p><button onclick="toggleOpt()">BAND</button></div></div>
+<div id="hud">💰 $<span id="money">0</span> | 🪙 <span id="coin">0</span> | ❤️ <span id="hp">100</span></div>
+<div id="start"><h1>GTA 6</h1><p>MIRPUR CITY - SIMPLE</p><button onclick="document.getElementById('start').style.display='none';started=true">▶ PLAY</button></div>
 <canvas id="cv"></canvas>
 <div id="joy"><div id="knob"></div></div>
-<button class="btn" id="fire" onclick="shoot()">🔥 FIRE</button>
-<button class="btn" id="carBtn" onclick="enterCar()">🚗 CAR</button>
-<button class="btn" id="gunBtn" onclick="changeGun()">🔫 GUN</button>
+<button id="fire" onclick="shoot()">🔥 FIRE</button>
 <script>
 let cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 let W=innerWidth,H=innerHeight;cv.width=W;cv.height=H;
-addEventListener("resize",()=>{W=innerWidth;H=innerHeight;cv.width=W;cv.height=H});
-let px=2000,py=2000,angle=0,hp=100,money=0,wanted=0,coinsGot=0,kills=0,time=0,gameStarted=false;
-let inCar=false,myCar=null,fuel=100,damage=0,ammo=12,gunIdx=0,showOpt=false,jx=0,jy=0;
-let keys={up:false,down:false,left:false,right:false};
-let guns=[{n:"PISTOL",d:25,mag:12,c:"#ffff00"},{n:"AK-47",d:35,mag:30,c:"#ff8800"},{n:"SNIPER",d:100,mag:5,c:"#ff4444"}];
-let builds=[],cars=[],coins=[],people=[],enemies=[],bullets=[],traffic=[],parked=[],rain=[];
-for(let i=0;i<70;i++)rain.push({x:Math.random()*W,y:Math.random()*H,s:9+Math.random()*6});
-let bTypes=[
-{t:"MALL",c:"#00aaff",w:420,h:320,i:"🛍️"},{t:"HOSPITAL",c:"#ff4444",w:360,h:300,i:"🏥"},
-{t:"SCHOOL",c:"#ffcc00",w:400,h:260,i:"🏫"},{t:"POLICE",c:"#3344ff",w:320,h:260,i:"🚔"},
-{t:"SHOP",c:"#ff8800",w:220,h:200,i:"🏪"},{t:"HOTEL",c:"#ff00ff",w:320,h:360,i:"🏨"},
-{t:"WORKSHOP",c:"#888",w:260,h:220,i:"🔧"},{t:"PARK",c:"#00cc44",w:420,h:420,i:"🌳"},
-{t:"OFFICE",c:"#00cccc",w:300,h:400,i:"🏢"},{t:"MASJID",c:"#00aa66",w:300,h:300,i:"🕌"}];
-for(let i=0;i<24;i++){let b=bTypes[i%bTypes.length];builds.push({x:180+(i%6)*650,y:180+Math.floor(i/6)*880,w:b.w,h:b.h,c:b.c,type:b.t,icon:b.i})}
-let carData=[["MEHRAN","#ff2222",5000,4],["CIVIC","#00aaff",20000,5.5],["LAMBO","#ffdd00",100000,8],["FORTUNER","#fff",50000,6],["RAVI","#00ff88",8000,4.5]];
-carData.forEach((c,i)=>cars.push({x:700+i*750,y:700+i*600,c:c[1],name:c[0],price:c[2],speed:c[3],angle:0,owned:false}));
-for(let i=0;i<20;i++)coins.push({x:200+Math.random()*3600,y:200+Math.random()*3600,s:Math.random()*6});
-let shirts=["#ffff00","#fff","#ff8800","#00aaff","#00ff00","#ff4444","#ff00ff","#00cccc"];
-for(let i=0;i<40;i++){let b=builds[i%builds.length];people.push({x:b.x+Math.random()*200,y:b.y+b.h+30,dx:(Math.random()-.5),dy:(Math.random()-.5),shirt:shirts[i%8],scared:false,walk:Math.random()*6})}
-for(let i=0;i<10;i++){let boss=(i%3==2);enemies.push({x:400+Math.random()*3200,y:400+Math.random()*3200,hp:boss?300:100,max:boss?300:100,speed:boss?1.2:1.7,type:boss?"BOSS":"GANG",reward:boss?500:100,homeX:500,homeY:500,shoot:0})}
-for(let i=0;i<14;i++)traffic.push({x:Math.random()*4000,y:Math.floor(Math.random()*4)*1000+60,speed:2+Math.random()*2,c:["#f00","#0f0","#ff0","#0af","#fff"][i%5]});
-builds.forEach(b=>{if(["MALL","HOTEL","HOSPITAL","SHOP"].includes(b.type))for(let i=0;i<2;i++)parked.push({x:b.x+30+i*80,y:b.y+b.h+25,c:["#f00","#0f0","#fff","#0af"][i%4]})});
-function startGame(){gameStarted=true;document.getElementById("start").style.display="none"}
-function toggleOpt(){showOpt=!showOpt;document.getElementById("optPanel").style.display=showOpt?"flex":"none";if(showOpt)document.getElementById("optInfo").innerHTML=`🔫 ${guns[gunIdx].n} | Ammo ${ammo}/${guns[gunIdx].mag}<br>⛽ Fuel ${Math.floor(fuel)}% | 🔧 Damage ${Math.floor(damage)}%<br>🚗 ${inCar?myCar.name:"Walk"} | ⭐ Wanted ${wanted}<br>💀 Kills ${kills} | 🪙 Coins ${coinsGot}<br><br>Joystick - Chalna<br>FIRE - Goli | CAR - Gari | GUN - Gun`;}
-function changeGun(){gunIdx=(gunIdx+1)%3;ammo=guns[gunIdx].mag}
+let px=200,py=200,started=false,money=0,coins=0,hp=100,jx=0,jy=0,angle=0;
+let myCoins=[],bad=[];
+for(let i=0;i<10;i++)myCoins.push({x:Math.random()*W,y:Math.random()*H});
+for(let i=0;i<5;i++)bad.push({x:Math.random()*W,y:Math.random()*H});
+let bullets=[];
 let joy=document.getElementById("joy"),knob=document.getElementById("knob");
-joy.addEventListener("touchmove",e=>{let t=e.touches[0],r=joy.getBoundingClientRect();jx=(t.clientX-(r.left+56))/45;jy=(t.clientY-(r.top+56))/45;let d=Math.hypot(jx,jy);if(d>1){jx/=d;jy/=d}knob.style.left=(36+jx*28)+"px";knob.style.top=(36+jy*28)+"px"});
-joy.addEventListener("touchend",()=>{jx=0;jy=0;knob.style.left="36px";knob.style.top="36px"});
-addEventListener("keydown",e=>{let k=e.key.toLowerCase();if(k=="w")keys.up=true;if(k=="s")keys.down=true;if(k=="a")keys.left=true;if(k=="d")keys.right=true;if(k=="g")changeGun();if(k=="e")enterCar();if(k=="o")toggleOpt();if(k==" ")shoot()});
-addEventListener("keyup",e=>{let k=e.key.toLowerCase();if(k=="w")keys.up=false;if(k=="s")keys.down=false;if(k=="a")keys.left=false;if(k=="d")keys.right=false});
-function enterCar(){if(inCar){inCar=false;px=myCar.x+60;py=myCar.y+60;return}let near=null,d=999;cars.forEach(c=>{let dd=Math.hypot(c.x-px,c.y-py);if(dd<d){d=dd;near=c}});if(near&&d<90){if(!near.owned&&money<near.price){alert(near.name+" - $"+near.price+" chahiye! Coin jama karo");return}if(!near.owned){money-=near.price;near.owned=true}inCar=true;myCar=near;document.getElementById("money").textContent=money}}
-function shoot(){if(ammo<=0){ammo=guns[gunIdx].mag;return}ammo--;let g=guns[gunIdx];bullets.push({x:px,y:py,a:angle,s:16,d:g.d,c:g.c});if(g.n=="AK-47"){bullets.push({x:px,y:py,a:angle+.06,s:16,d:g.d,c:g.c});bullets.push({x:px,y:py,a:angle-.06,s:16,d:g.d,c:g.c})}people.forEach(p=>{if(Math.hypot(p.x-px,p.y-py)<260)p.scared=true})}
-let isNight=false,weather="SUNNY",wt=0,enemyBullets=[];
-function update(){
-time++;wt++;if(time>1500)time=0;isNight=time>1000;
-if(wt>1200){wt=0;let r=Math.random();weather=r<.6?"SUNNY":r<.85?"RAIN":"FOG"}
-document.getElementById("timeT").textContent=(isNight?"🌙 RAAT":"☀️ DIN")+" | "+weather;
-let mx=jx,my=jy;if(keys.up)my-=1;if(keys.down)my+=1;if(keys.left)mx-=1;if(keys.right)mx+=1;
-if(mx||my){angle=Math.atan2(my,mx);let sp=inCar?(myCar?myCar.speed:6):3;if(weather=="RAIN")sp*=.8;px+=mx*sp;py+=my*sp;if(inCar){myCar.x=px;myCar.y=py;myCar.angle=angle;fuel-=.008;if(fuel<0)fuel=0}}
-px=Math.max(20,Math.min(3980,px));py=Math.max(20,Math.min(3980,py));
-traffic.forEach(t=>{t.x+=t.speed;if(t.x>4000)t.x=0});
-people.forEach(p=>{p.walk+=.2;if(p.scared){let d=Math.hypot(p.x-px,p.y-py);if(d<220&&d>1){p.x+=(p.x-px)/d*3.2;p.y+=(p.y-py)/d*3.2}if(Math.random()<.02)p.scared=false;return}p.x+=p.dx;p.y+=p.dy;if(Math.random()<.008){p.dx=(Math.random()-.5)*1.4;p.dy=(Math.random()-.5)*1.4}});
-enemies.forEach(e=>{let d=Math.hypot(px-e.x,py-e.y);if(d<420&&d>1){e.x+=(px-e.x)/d*e.speed;e.y+=(py-e.y)/d*e.speed;e.shoot++;if(e.shoot>110&&d>100&&d<350){e.shoot=0;enemyBullets.push({x:e.x,y:e.y,a:Math.atan2(py-e.y,px-e.x),s:5})}if(d<32)hp-=.08}else{let hd=Math.hypot(e.homeX-e.x,e.homeY-e.y);if(hd>15){e.x+=(e.homeX-e.x)/hd*.9;e.y+=(e.homeY-e.y)/hd*.9}}});
-enemyBullets.forEach((b,bi)=>{b.x+=Math.cos(b.a)*b.s;b.y+=Math.sin(b.a)*b.s;if(Math.hypot(b.x-px,b.y-py)<20){hp-=8;enemyBullets.splice(bi,1)}if(Math.abs(b.x-px)>900)enemyBullets.splice(bi,1)});
-bullets.forEach((b,bi)=>{b.x+=Math.cos(b.a)*b.s;b.y+=Math.sin(b.a)*b.s;enemies.forEach((e,ei)=>{if(Math.hypot(e.x-b.x,e.y-b.y)<28){e.hp-=b.d;bullets.splice(bi,1);if(e.hp<=0){enemies.splice(ei,1);money+=e.reward;kills++;document.getElementById("money").textContent=money;document.getElementById("killT").textContent=kills;enemies.push({x:500+Math.random()*3000,y:500+Math.random()*3000,hp:100,max:100,speed:1.7,type:"GANG",reward:100,homeX:500,homeY:500,shoot:0})}}});if(Math.abs(b.x-px)>900)bullets.splice(bi,1)});
-coins.forEach(c=>{c.s+=.12;if(Math.hypot(c.x-px,c.y-py)<34){c.x=200+Math.random()*3600;c.y=200+Math.random()*3600;money+=50;coinsGot++;document.getElementById("money").textContent=money;document.getElementById("coinT").textContent=coinsGot;if(coinsGot>=10){money+=500;document.getElementById("money").textContent=money;document.getElementById("missionT").textContent="MISSION DONE! +$500 | Ab Enemy Maro";coinsGot=0}}});
-if(hp<=0){alert("MAR GAYE! Score $"+money);location.reload()}
-document.getElementById("hpT").textContent=Math.floor(hp);document.getElementById("hpBar").style.width=Math.max(0,hp)+"%";
-document.getElementById("wanted").textContent="⭐".repeat(wanted);
-rain.forEach(d=>{d.y+=d.s;d.x-=2;if(d.y>H){d.y=-10;d.x=Math.random()*W}});
+joy.addEventListener("touchmove",e=>{let t=e.touches[0],r=joy.getBoundingClientRect();jx=(t.clientX-r.left-55)/40;jy=(t.clientY-r.top-55)/40;knob.style.left=(35+jx*25)+"px";knob.style.top=(35+jy*25)+"px"});
+joy.addEventListener("touchend",()=>{jx=0;jy=0;knob.style.left="35px";knob.style.top="35px"});
+addEventListener("keydown",e=>{if(e.key=="w")jy=-1;if(e.key=="s")jy=1;if(e.key=="a")jx=-1;if(e.key=="d")jx=1;if(e.key==" ")shoot()});
+addEventListener("keyup",()=>{jx=0;jy=0});
+function shoot(){bullets.push({x:px,y:py,a:angle})}
+function loop(){
+ctx.fillStyle="#2a5a2a";ctx.fillRect(0,0,W,H);
+if(!started){requestAnimationFrame(loop);return}
+if(jx||jy){angle=Math.atan2(jy,jx);px+=jx*4;py+=jy*4}
+px=Math.max(0,Math.min(W,px));py=Math.max(0,Math.min(H,py));
+// Coins
+myCoins.forEach(c=>{ctx.fillStyle="#ffcc00";ctx.beginPath();ctx.arc(c.x,c.y,12,0,7);ctx.fill();ctx.fillStyle="#000";ctx.font="bold 12px Arial";ctx.fillText("$",c.x-4,c.y+4);if(Math.hypot(c.x-px,c.y-py)<25){c.x=Math.random()*W;c.y=Math.random()*H;money+=50;coins++;document.getElementById("money").textContent=money;document.getElementById("coin").textContent=coins}});
+// Enemy
+bad.forEach(b=>{let d=Math.hypot(px-b.x,py-b.y);if(d>1){b.x+=(px-b.x)/d*1.2;b.y+=(py-b.y)/d*1.2}ctx.fillStyle="#f00";ctx.fillRect(b.x-12,b.y-12,24,24);if(d<28){hp-=1;document.getElementById("hp").textContent=Math.floor(hp);if(hp<=0){alert("GAME OVER! Score $"+money);location.reload()}}});
+// Bullets
+bullets.forEach((bl,bi)=>{bl.x+=Math.cos(bl.a)*10;bl.y+=Math.sin(bl.a)*10;ctx.fillStyle="#ff0";ctx.beginPath();ctx.arc(bl.x,bl.y,5,0,7);ctx.fill();bad.forEach((b,ei)=>{if(Math.hypot(b.x-bl.x,b.y-bl.y)<25){bad.splice(ei,1);bullets.splice(bi,1);money+=100;document.getElementById("money").textContent=money;bad.push({x:Math.random()*W,y:Math.random()*H})}})});
+// Player
+ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.fillStyle="#00ff00";ctx.fillRect(-10,-10,20,20);ctx.fillStyle="#fff";ctx.fillRect(8,-2,14,4);ctx.restore();
+ctx.fillStyle="#fff";ctx.fillText("TU",px-8,py-20);
+requestAnimationFrame(loop);
 }
-function drawCar(x,y,a,color,name,price,isPlayer){
-ctx.save();ctx.translate(x,y);ctx.rotate(a);
-ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(-38,-12,76,36);
-ctx.fillStyle="#111";ctx.fillRect(-32,-26,13,10);ctx.fillRect(-32,16,13,10);ctx.fillRect(20,-26,13,10);ctx.fillRect(20,16,13,10);
-let g=ctx.createLinearGradient(-36,0,36,0);g.addColorStop(0,color);g.addColorStop(.5,"#fff");g.addColorStop(1,color);
-ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-36,-17,72,34,11);ctx.fill();
-ctx.fillStyle="rgba(0,0,0,.85)";ctx.beginPath();ctx.roundRect(-12,-13,28,26,5);ctx.fill();
-ctx.fillStyle="rgba(255,255,255,.7)";ctx.fillRect(-9,-10,10,20);
-ctx.fillStyle="#ffff99";ctx.fillRect(-36,-11,5,5);ctx.fillRect(-36,6,5,5);
-ctx.fillStyle="#f22";ctx.fillRect(32,-11,4,5);ctx.fillRect(32,6,4,5);
-ctx.fillStyle="#fff";ctx.font="bold 8px Arial";ctx.textAlign="center";ctx.fillText(name,-2,3);ctx.restore();
-if(price){ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(x-45,y-34,90,14);ctx.fillStyle="#fff";ctx.font="bold 9px Arial";ctx.fillText("⬆ "+name+" $"+price,x,y-24)}
-if(isPlayer&&isNight){ctx.fillStyle="rgba(255,255,150,.18)";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*160-20,y+Math.sin(a)*160-30);ctx.lineTo(x+Math.cos(a)*160+20,y+Math.sin(a)*160+30);ctx.closePath();ctx.fill()}
-}
-function draw(){
-let camX=Math.max(0,Math.min(4000-W,px-W/2)),camY=Math.max(0,Math.min(4000-H,py-H/2));
-ctx.fillStyle=isNight?"#1a2e1a":"#2a5a2a";ctx.fillRect(0,0,W,H);
-ctx.fillStyle="#2e2e2e";for(let i=0;i<5;i++){ctx.fillRect(0,i*1000-camY,W,90);ctx.fillRect(i*1000-camX,0,90,H)}
-ctx.fillStyle="#ffcc00";for(let i=0;i<30;i++)ctx.fillRect(i*220-camX%220,500-camY+42,38,4);
-builds.forEach(b=>{if(b.type=="PARK"){ctx.fillStyle="#2e8b2e";ctx.fillRect(b.x-camX,b.y-camY,b.w,b.h)}});
-builds.forEach(b=>{if(Math.abs(b.x-px)>800&&Math.abs(b.y-py)>800)return;ctx.fillStyle="rgba(0,0,0,.3)";ctx.fillRect(b.x-camX+8,b.y-camY+10,b.w,b.h);ctx.fillStyle=b.c;ctx.fillRect(b.x-camX,b.y-camY,b.w,b.h);ctx.fillStyle="rgba(255,255,255,.25)";ctx.fillRect(b.x-camX,b.y-camY,b.w,18);ctx.fillStyle="#fff";ctx.font="bold 13px Arial";ctx.textAlign="center";ctx.fillText(b.icon+" "+b.type,b.x-camX+b.w/2,b.y-camY+22);if(isNight){ctx.fillStyle="#ffff99";ctx.fillRect(b.x-camX+20,b.y-camY+50,14,14);ctx.fillRect(b.x-camX+b.w-40,b.y-camY+70,14,14)}});
-parked.forEach(c=>drawCar(c.x-camX,c.y-camY,0,c.c,"PARK",null,false));
-traffic.forEach(t=>drawCar(t.x-camX,t.y-camY,0,t.c,"",null,false));
-coins.forEach(c=>{if(Math.abs(c.x-px)>600)return;let sq=Math.abs(Math.sin(c.s));ctx.save();ctx.translate(c.x-camX,c.y-camY);ctx.scale(.5+sq*.5,1);ctx.fillStyle="rgba(255,215,0,.3)";ctx.beginPath();ctx.arc(0,0,18,0,7);ctx.fill();let g=ctx.createRadialGradient(-4,-4,2,0,0,14);g.addColorStop(0,"#ffff99");g.addColorStop(1,"#ffcc00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.stroke();ctx.fillStyle="#000";ctx.font="bold 12px Arial";ctx.fillText("$",0,4);ctx.restore()});
-people.forEach(p=>{if(Math.abs(p.x-px)>600)return;ctx.save();ctx.translate(p.x-camX,p.y-camY);let wob=Math.sin(p.walk)*3;ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(0,0,12,8,0,0,7);ctx.fill();ctx.fillStyle=p.shirt;ctx.beginPath();ctx.roundRect(-8,-8,16,16,4);ctx.fill();ctx.fillStyle="#ffcc99";ctx.beginPath();ctx.arc(10,0,7,0,7);ctx.fill();ctx.fillStyle="#111";ctx.fillRect(-12,-6+wob,6,4);ctx.fillRect(-12,2-wob,6,4);if(p.scared){ctx.fillStyle="#fff";ctx.font="bold 14px Arial";ctx.fillText("😱",-5,-16)}ctx.restore()});
-enemies.forEach(e=>{if(Math.abs(e.x-px)>700)return;ctx.save();ctx.translate(e.x-camX,e.y-camY);ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(0,0,18,12,0,0,7);ctx.fill();ctx.fillStyle=e.type=="BOSS"?"#f00":"#111";ctx.beginPath();ctx.roundRect(-12,-12,24,24,5);ctx.fill();ctx.fillStyle="#ffcc99";ctx.beginPath();ctx.arc(14,0,9,0,7);ctx.fill();ctx.fillStyle="#111";ctx.fillRect(18,-2,14,4);ctx.restore();ctx.fillStyle="#333";ctx.fillRect(e.x-camX-22,e.y-camY-30,44,5);ctx.fillStyle=e.hp>e.max*.5?"#0f0":"#f00";ctx.fillRect(e.x-camX-22,e.y-camY-30,44*(e.hp/e.max),5);ctx.fillStyle="#fff";ctx.font="bold 9px Arial";ctx.textAlign="center";ctx.fillText(e.type,e.x-camX,e.y-camY-34)});
-cars.forEach(c=>{if(inCar&&c===myCar)return;drawCar(c.x-camX,c.y-camY,c.angle,c.c,c.name,c.owned?null:c.price,false)});
-if(inCar)drawCar(px-camX,py-camY,myCar.angle,myCar.c,myCar.name,null,true);
-if(!inCar){ctx.save();ctx.translate(px-camX,py-camY);ctx.rotate(angle);let mov=(jx||jy||keys.up||keys.down)?Math.sin(time*.3)*3:0;ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(0,0,14,10,0,0,7);ctx.fill();ctx.fillStyle="#222";ctx.fillRect(-10,-8+mov,10,5);ctx.fillRect(-10,3-mov,10,5);ctx.fillStyle="#00ff00";ctx.beginPath();ctx.roundRect(-8,-10,18,20,5);ctx.fill();ctx.fillStyle="#ffcc99";ctx.beginPath();ctx.arc(12,0,8,0,7);ctx.fill();ctx.fillStyle="#111";ctx.fillRect(8,-8,7,4);ctx.fillRect(12,-2,16,3);ctx.fillStyle=guns[gunIdx].c;ctx.fillRect(24,-1,4,2);ctx.restore();ctx.fillStyle="#fff";ctx.font="bold 10px Arial";ctx.fillText("TU",px-camX,py-camY-26)}
-bullets.forEach(b=>{ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(b.x-camX,b.y-camY,4,0,7);ctx.fill()});
-enemyBullets.forEach(b=>{ctx.fillStyle="#f00";ctx.beginPath();ctx.arc(b.x-camX,b.y-camY,5,0,7);ctx.fill()});
-if(isNight){ctx.fillStyle="rgba(0,0,40,.32)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#ffffcc";ctx.beginPath();ctx.arc(60,60,18,0,7);ctx.fill()}
-else{ctx.fillStyle="#ffcc00";ctx.beginPath();ctx.arc(W-160,60,15,0,7);ctx.fill()}
-if(weather=="RAIN"){ctx.strokeStyle="rgba(200,200,255,.55)";rain.forEach(d=>{ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-4,d.y+10);ctx.stroke()})}
-if(weather=="FOG"){ctx.fillStyle="rgba(255,255,255,.12)";ctx.fillRect(0,0,W,H)}
-let mx=W-122,my2=10;ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(mx-2,my2-2,114,114);ctx.fillStyle="#1a2a1a";ctx.fillRect(mx,my2,110,110);coins.forEach(c=>{ctx.fillStyle="#ffcc00";ctx.fillRect(mx+(c.x/4000)*110,my2+(c.y/4000)*110,2,2)});enemies.forEach(e=>{ctx.fillStyle="#f00";ctx.fillRect(mx+(e.x/4000)*110,my2+(e.y/4000)*110,3,3)});ctx.fillStyle="#0f0";ctx.beginPath();ctx.arc(mx+(px/4000)*110,my2+(py/4000)*110,4,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.stroke();
-ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(10,H-52,240,36);ctx.fillStyle="#fff";ctx.font="bold 12px Arial";ctx.textAlign="left";ctx.fillText(`🔫 ${guns[gunIdx].n} | Ammo ${ammo} | ⛽ ${Math.floor(fuel)}% | 🔧 ${Math.floor(damage)}%`,18,H-30);
-}
-function loop(){if(!gameStarted){ctx.fillStyle="#001a00";ctx.fillRect(0,0,W,H);ctx.fillStyle="#0f0";ctx.font="bold 28px Arial";ctx.textAlign="center";ctx.fillText("PLAY DABAO",W/2,H/2);requestAnimationFrame(loop);return}update();draw();requestAnimationFrame(loop)}
 loop();
 </script></body></html>
