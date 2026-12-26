@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>GTA MIRPUR CITY</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;touch-action:none}
+body{background:#000;overflow:hidden;font-family:Arial}
+#game{width:100vw;height:100vh;display:block}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:12px;color:#fff;font-weight:bold;z-index:10;text-shadow:1px 1px 3px #000}
+#money{color:#00ff00;font-size:20px}
+#joy{position:fixed;bottom:20px;left:20px;width:120px;height:120px;background:rgba(255,255,255,.15);border:2px solid #fff;border-radius:50%;z-index:10}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;background:#00ff00;border-radius:50%}
+#btns{position:fixed;bottom:20px;right:12px;display:flex;gap:10px;z-index:10}
+.btn{width:68px;height:68px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:bold;background:rgba(0,0,0,.5)}
+#carBtn{background:#00ff00;color:#000}
+#back{position:fixed;top:55px;left:10px;background:#fff;color:#000;padding:6px 12px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px;z-index:10}
+#start{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;text-align:center;padding:20px}
+#start h1{font-size:42px;color:#00ff00}
+#start button{margin-top:20px;padding:15px 45px;background:#00ff00;border:none;border-radius:12px;font-size:22px;font-weight:bold}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<a id="back" href="index.html">⬅ BACK</a>
+<div id="hud"><div>🎮 GTA MIRPUR<br><span id="money">💰 $0</span></div><div>⭐ WANTED: <span id="want">0</span></div><div>❤️ <span id="hp">100</span></div></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="btns"><button class="btn" id="carBtn" onclick="toggleCar()">🚗 CAR</button><button class="btn" onclick="shoot()">🔫 FIRE</button></div>
+<div id="start"><h1>🎮 GTA</h1><h2>MIRPUR CITY - AJK</h2><p style="margin-top:10px;color:#aaa">Joystick se chalao<br>Coins uthao, Paise kamao!<br>Police se bacho!</p><button onclick="startGame()">▶ PLAY</button><p style="margin-top:12px;font-size:12px;color:#888">AK-48 STUDIO • REHMAN ALI</p></div>
+<script>
+let cv=document.getElementById("game"),ctx=cv.getContext("2d"),W,H,run=false;
+let px=200,py=200,money=0,wanted=0,hp=100,inCar=false,angle=0;
+let jx=0,jy=0,coins=[],cars=[],police=[],bullets=[];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+resize();addEventListener("resize",resize);
+for(let i=0;i<15;i++) coins.push({x:Math.random()*2000,y:Math.random()*2000});
+for(let i=0;i<6;i++) cars.push({x:Math.random()*2000,y:Math.random()*2000,c:["red","yellow","blue","white","orange"][i%5]});
+for(let i=0;i<3;i++) police.push({x:Math.random()*2000,y:Math.random()*2000});
+function startGame(){document.getElementById("start").style.display="none";run=true;loop();}
+function toggleCar(){inCar=!inCar;document.getElementById("carBtn").style.background=inCar?"#ff0":"#0f0";}
+function shoot(){bullets.push({x:px,y:py,a:angle,s:12});wanted=Math.min(5,wanted+1);document.getElementById("want").textContent=wanted;}
+let joy=document.getElementById("joy"),knob=document.getElementById("knob"),drag=false;
+joy.addEventListener("touchstart",e=>{drag=true});
+joy.addEventListener("touchmove",e=>{if(!drag)return;let r=joy.getBoundingClientRect();let t=e.touches[0];jx=(t.clientX-r.left-60)/40;jy=(t.clientY-r.top-60)/40;jx=Math.max(-1,Math.min(1,jx));jy=Math.max(-1,Math.min(1,jy));knob.style.left=(35+jx*30)+"px";knob.style.top=(35+jy*30)+"px";});
+joy.addEventListener("touchend",()=>{jx=0;jy=0;knob.style.left="35px";knob.style.top="35px";drag=false;});
+addEventListener("keydown",e=>{if(e.key=="ArrowLeft")jx=-1;if(e.key=="ArrowRight")jx=1;if(e.key=="ArrowUp")jy=-1;if(e.key=="ArrowDown")jy=1;});
+addEventListener("keyup",()=>{jx=0;jy=0;});
+function loop(){if(!run)return;requestAnimationFrame(loop);
+let sp=inCar?7:3.5;px+=jx*sp;py+=jy*sp;if(jx||jy)angle=Math.atan2(jy,jx);
+coins.forEach(c=>{if(Math.hypot(c.x-px,c.y-py)<30){c.x=Math.random()*2000;c.y=Math.random()*2000;money+=50;document.getElementById("money").textContent="💰 $"+money;}});
+police.forEach(p=>{let d=Math.hypot(p.x-px,p.y-py);if(wanted>0&&d<500){p.x+=(px-p.x)/d*2;p.y+=(py-p.y)/d*2;}if(d<28){hp-=0.5;document.getElementById("hp").textContent=Math.max(0,Math.floor(hp));if(hp<=0){alert("PAKRE GAYE! Score: $"+money);location.reload();}}});
+bullets.forEach((b,i)=>{b.x+=Math.cos(b.a)*b.s;b.y+=Math.sin(b.a)*b.s;if(Math.abs(b.x-px)>800)bullets.splice(i,1);});
+let camX=px-W/2,camY=py-H/2;
+ctx.fillStyle="#2d5a2d";ctx.fillRect(0,0,W,H);
+ctx.strokeStyle="#555";ctx.lineWidth=30;for(let i=0;i<10;i++){ctx.beginPath();ctx.moveTo(i*300-camX, -camY);ctx.lineTo(i*300-camX,H-camY);ctx.stroke();ctx.beginPath();ctx.moveTo(-camX,i*300-camY);ctx.lineTo(W-camX,i*300-camY);ctx.stroke();}
+coins.forEach(c=>{ctx.fillStyle="gold";ctx.beginPath();ctx.arc(c.x-camX,c.y-camY,12,0,7);ctx.fill();ctx.fillStyle="#000";ctx.font="bold 12px Arial";ctx.fillText("$",c.x-camX-4,c.y-camY+4);});
+cars.forEach(c=>{ctx.fillStyle=c.c;ctx.fillRect(c.x-camX-30,c.y-camY-15,60,30);ctx.fillStyle="#000";ctx.fillRect(c.x-camX-15,c.y-camY-12,20,24);});
+police.forEach(p=>{ctx.fillStyle="white";ctx.fillRect(p.x-camX-30,p.y-camY-15,60,30);ctx.fillStyle="blue";ctx.fillText("POLICE",p.x-camX-22,p.y-camY+4);});
+bullets.forEach(b=>{ctx.fillStyle="yellow";ctx.beginPath();ctx.arc(b.x-camX,b.y-camY,4,0,7);ctx.fill();});
+ctx.save();ctx.translate(px-camX,py-camY);ctx.rotate(angle);if(inCar){ctx.fillStyle="red";ctx.fillRect(-28,-14,56,28);ctx.fillStyle="#000";ctx.fillRect(-10,-11,20,22);}else{ctx.fillStyle="#00ff00";ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();ctx.fillStyle="#000";ctx.font="bold 14px Arial";ctx.fillText("YOU",-14,5);}ctx.restore();
+}
+</script>
+</body>
+</html>
