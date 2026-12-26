@@ -1511,3 +1511,78 @@ if(document.readyState === "complete") gameLoop();
 // PART 15: Player + Minimap
 // PART 16: Day / Night + Weather
 // PART 17: Game Loop - FINAL
+// ===== PART 17 FIX - PLAY BUTTON - START SCREEN =====
+// JUGAAR: HTML PLAY button dabao to game shuru, canvas click ki zaroorat nahi
+
+let gameStarted = false;
+
+// PLAY button dhoondo - Jo bhi id ho, sab pe kaam karega
+function startGame(){
+  if(gameStarted) return;
+  gameStarted = true;
+  // Start screen chupao - Chahe wo div ho ya canvas draw ho
+  let startDiv = document.getElementById("startScreen");
+  if(startDiv) startDiv.style.display = "none";
+  let playBtn = document.getElementById("playBtn");
+  if(playBtn) playBtn.style.display = "none";
+  // Agar tumhara PLAY ek <div> me hai to usko bhi chupao
+  let allPlay = document.querySelectorAll("#playBtn, .playBtn, #startScreen");
+  allPlay.forEach(e=> e.style.display = "none");
+}
+
+// 3 tareeqe se PLAY chalega - Koi ek to chalega hi
+window.addEventListener("load", ()=>{
+  let btn = document.getElementById("playBtn");
+  if(btn) btn.addEventListener("click", startGame);
+  // Agar button ki id nahi hai to text se dhoondo
+  document.querySelectorAll("button, div").forEach(el=>{
+    if(el.textContent.trim() === "PLAY") el.addEventListener("click", startGame);
+  });
+});
+canvas.addEventListener("click", startGame);
+canvas.addEventListener("touchstart", startGame);
+
+// MAIN LOOP
+function gameLoop(){
+  ctx.fillStyle = "#2a5a2a"; ctx.fillRect(0,0,W,H);
+  time++;
+  if(!gameStarted){ drawStart(); requestAnimationFrame(gameLoop); return; }
+
+  let camX = px - W/2, camY = py - H/2;
+  camX = Math.max(0, Math.min(4000-W, camX));
+  camY = Math.max(0, Math.min(4000-H, camY));
+
+  if(typeof updateDayNight === "function") updateDayNight();
+  if(typeof updateTraffic === "function") updateTraffic();
+  if(typeof updatePeople === "function") updatePeople();
+  if(typeof updateEnemies === "function") updateEnemies();
+  if(typeof updatePolice === "function") updatePolice();
+  if(typeof updateBullets === "function") updateBullets();
+  if(typeof updateCoins === "function") updateCoins();
+  if(typeof updateMissions === "function") updateMissions();
+  if(typeof updatePlayer === "function") updatePlayer();
+  if(typeof updateCar === "function") updateCar();
+
+  if(typeof drawGround === "function") drawGround(camX, camY);
+  if(typeof drawAllBuildings === "function") drawAllBuildings(camX, camY);
+  if(typeof drawAllCars === "function") drawAllCars(camX, camY);
+  if(typeof drawCoins === "function") drawCoins(camX, camY);
+  if(typeof drawPeople === "function") drawPeople(camX, camY);
+  if(typeof drawEnemies === "function") drawEnemies(camX, camY);
+  if(typeof drawPolice === "function") drawPolice(camX, camY);
+  if(typeof drawPlayer === "function") drawPlayer(camX, camY);
+  if(typeof drawBullets === "function") drawBullets(camX, camY);
+  if(typeof drawNightLights === "function") drawNightLights(camX, camY);
+  if(typeof drawDayNight === "function") drawDayNight();
+  if(typeof drawMinimap === "function") drawMinimap();
+  if(typeof drawOptions === "function") drawOptions();
+
+  if(talkMsg && talkTimer > 0){
+    ctx.fillStyle = "rgba(0,0,0,.8)";
+    ctx.fillRect(W/2-180, H-50, 360, 30);
+    ctx.fillStyle = "#ffcc00"; ctx.font = "bold 13px Arial"; ctx.textAlign = "center";
+    ctx.fillText(talkMsg, W/2, H-30);
+  }
+  requestAnimationFrame(gameLoop);
+}
+if(!window.gtaStarted){ window.gtaStarted = true; gameLoop(); }
