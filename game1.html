@@ -1,52 +1,81 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>SIMPLE GTA</title>
+<title>GTA 6 - MIRPUR CITY</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#000;overflow:hidden;font-family:Arial;color:#fff}
-#cv{width:100vw;height:100vh;display:block;background:#2a5a2a}
-#hud{position:fixed;top:10px;left:10px;background:#000;padding:8px 12px;border-radius:10px;font-weight:bold;z-index:10}
-#start{position:fixed;inset:0;background:#001a00;z-index:99;text-align:center;padding-top:120px}
-#start h1{font-size:55px;color:#00ff00}
-#start button{padding:15px 60px;font-size:25px;background:#00ff00;border:none;border-radius:12px;font-weight:bold;margin-top:20px}
-#joy{position:fixed;left:20px;bottom:20px;width:110px;height:110px;background:rgba(255,255,255,.2);border:2px solid #fff;border-radius:50%;z-index:10}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#hud{position:fixed;top:10px;left:10px;background:rgba(0,0,0,.7);padding:10px 14px;border-radius:10px;font-weight:bold;z-index:99;font-size:14px}
+#start{position:fixed;inset:0;background:#001a00;z-index:999;text-align:center;padding-top:110px}
+#start h1{font-size:58px;color:#00ff00}
+#start h2{color:#ffcc00;letter-spacing:5px}
+#start p{color:#aaa;margin:10px}
+#start button{padding:16px 65px;font-size:26px;background:#00ff00;border:none;border-radius:12px;font-weight:bold;margin-top:15px}
+#joy{position:fixed;left:20px;bottom:20px;width:110px;height:110px;background:rgba(255,255,255,.2);border:2px solid #fff;border-radius:50%;z-index:99}
 #knob{position:absolute;left:35px;top:35px;width:40px;height:40px;background:#00ff00;border-radius:50%}
-#fire{position:fixed;right:20px;bottom:30px;padding:16px 20px;background:#f00;color:#fff;border:none;border-radius:12px;font-weight:bold;z-index:10}
+.btn{position:fixed;bottom:30px;padding:15px 18px;border:none;border-radius:12px;font-weight:bold;color:#fff;z-index:99;font-size:15px}
+#fire{right:20px;background:#f00}#carBtn{right:115px;background:#00aaff}#saveBtn{right:210px;background:#ffaa00;color:#000}
 </style></head><body>
-<div id="hud">💰 $<span id="money">0</span> | 🪙 <span id="coin">0</span> | ❤️ <span id="hp">100</span></div>
-<div id="start"><h1>GTA 6</h1><p>MIRPUR CITY - SIMPLE</p><button onclick="document.getElementById('start').style.display='none';started=true">▶ PLAY</button></div>
+<div id="hud">💰 $<span id="money">0</span> | ❤️ <span id="hp">100</span> | ⭐ <span id="want">0</span> | 💀 <span id="kills">0</span> | 🎯 <span id="mis">10 Coins</span></div>
+<div id="start"><h1>GTA 6</h1><h2>MIRPUR CITY</h2><p>Map • Cars • Coins • Enemy • Police • Mission</p><button onclick="startGame()">▶ PLAY</button><p style="color:#555">AK-48 STUDIO • REHMAN ALI</p></div>
 <canvas id="cv"></canvas>
 <div id="joy"><div id="knob"></div></div>
-<button id="fire" onclick="shoot()">🔥 FIRE</button>
+<button class="btn" id="fire" onclick="shoot()">🔥 FIRE</button>
+<button class="btn" id="carBtn" onclick="toggleCar()">🚗 CAR</button>
+<button class="btn" id="saveBtn" onclick="saveGame()">💾 SAVE</button>
 <script>
+// ========== SIMPLE ENGINE - SAB KUCH IS ME ==========
 let cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 let W=innerWidth,H=innerHeight;cv.width=W;cv.height=H;
-let px=200,py=200,started=false,money=0,coins=0,hp=100,jx=0,jy=0,angle=0;
-let myCoins=[],bad=[];
-for(let i=0;i<10;i++)myCoins.push({x:Math.random()*W,y:Math.random()*H});
-for(let i=0;i<5;i++)bad.push({x:Math.random()*W,y:Math.random()*H});
-let bullets=[];
+addEventListener("resize",()=>{W=innerWidth;H=innerHeight;cv.width=W;cv.height=H});
+let started=false,px=1500,py=1500,angle=0,hp=100,money=0,wanted=0,kills=0,coinsGot=0,inCar=false,jx=0,jy=0;
+let cars=[],coins=[],builds=[],trees=[],people=[],enemies=[],police=[],bullets=[];
+let colors=["red","blue","yellow","white","orange","purple","pink","cyan"];
+for(let i=0;i<20;i++)cars.push({x:Math.random()*3000,y:Math.random()*3000,color:colors[i%8],angle:Math.random()*6});
+for(let i=0;i<40;i++)coins.push({x:100+Math.random()*2800,y:100+Math.random()*2800,spin:Math.random()*6});
+for(let x=150;x<3000;x+=300)for(let y=150;y<3000;y+=300)if(Math.random()<0.6)builds.push({x:x,y:y,w:120+Math.random()*80,h:120+Math.random()*80,c:["#444","#555","#666","#777"][Math.floor(Math.random()*4)]});
+for(let i=0;i<60;i++)trees.push({x:Math.random()*3000,y:Math.random()*3000,s:15+Math.random()*15});
+for(let i=0;i<30;i++)people.push({x:Math.random()*3000,y:Math.random()*3000,dir:Math.random()*6,speed:.5+Math.random(),c:["#fff","#f00","#0f0","#ff0","#0ff"][i%5]});
+for(let i=0;i<10;i++)enemies.push({x:Math.random()*3000,y:Math.random()*3000,hp:100,alive:true});
+for(let i=0;i<5;i++)police.push({x:Math.random()*3000,y:Math.random()*3000,siren:0});
+function startGame(){started=true;document.getElementById("start").style.display="none"}
+function toggleCar(){inCar=!inCar;document.getElementById("carBtn").innerText=inCar?"🚶 WALK":"🚗 CAR"}
+function shoot(){bullets.push({x:px,y:py,a:angle,life:40});wanted=Math.min(5,wanted+1);if(navigator.vibrate)navigator.vibrate(20)}
+function saveGame(){localStorage.setItem("gta_save",JSON.stringify({money:money,hp:hp,kills:kills}));alert("SAVED!")}
 let joy=document.getElementById("joy"),knob=document.getElementById("knob");
-joy.addEventListener("touchmove",e=>{let t=e.touches[0],r=joy.getBoundingClientRect();jx=(t.clientX-r.left-55)/40;jy=(t.clientY-r.top-55)/40;knob.style.left=(35+jx*25)+"px";knob.style.top=(35+jy*25)+"px"});
+joy.addEventListener("touchmove",e=>{let t=e.touches[0],r=joy.getBoundingClientRect();jx=Math.max(-1,Math.min(1,(t.clientX-r.left-55)/40));jy=Math.max(-1,Math.min(1,(t.clientY-r.top-55)/40));knob.style.left=(35+jx*28)+"px";knob.style.top=(35+jy*28)+"px"});
 joy.addEventListener("touchend",()=>{jx=0;jy=0;knob.style.left="35px";knob.style.top="35px"});
-addEventListener("keydown",e=>{if(e.key=="w")jy=-1;if(e.key=="s")jy=1;if(e.key=="a")jx=-1;if(e.key=="d")jx=1;if(e.key==" ")shoot()});
+addEventListener("keydown",e=>{let k=e.key.toLowerCase();if(k=="w")jy=-1;if(k=="s")jy=1;if(k=="a")jx=-1;if(k=="d")jx=1;if(k==" ")shoot();if(k=="e")toggleCar()});
 addEventListener("keyup",()=>{jx=0;jy=0});
-function shoot(){bullets.push({x:px,y:py,a:angle})}
-function loop(){
-ctx.fillStyle="#2a5a2a";ctx.fillRect(0,0,W,H);
-if(!started){requestAnimationFrame(loop);return}
-if(jx||jy){angle=Math.atan2(jy,jx);px+=jx*4;py+=jy*4}
-px=Math.max(0,Math.min(W,px));py=Math.max(0,Math.min(H,py));
-// Coins
-myCoins.forEach(c=>{ctx.fillStyle="#ffcc00";ctx.beginPath();ctx.arc(c.x,c.y,12,0,7);ctx.fill();ctx.fillStyle="#000";ctx.font="bold 12px Arial";ctx.fillText("$",c.x-4,c.y+4);if(Math.hypot(c.x-px,c.y-py)<25){c.x=Math.random()*W;c.y=Math.random()*H;money+=50;coins++;document.getElementById("money").textContent=money;document.getElementById("coin").textContent=coins}});
-// Enemy
-bad.forEach(b=>{let d=Math.hypot(px-b.x,py-b.y);if(d>1){b.x+=(px-b.x)/d*1.2;b.y+=(py-b.y)/d*1.2}ctx.fillStyle="#f00";ctx.fillRect(b.x-12,b.y-12,24,24);if(d<28){hp-=1;document.getElementById("hp").textContent=Math.floor(hp);if(hp<=0){alert("GAME OVER! Score $"+money);location.reload()}}});
-// Bullets
-bullets.forEach((bl,bi)=>{bl.x+=Math.cos(bl.a)*10;bl.y+=Math.sin(bl.a)*10;ctx.fillStyle="#ff0";ctx.beginPath();ctx.arc(bl.x,bl.y,5,0,7);ctx.fill();bad.forEach((b,ei)=>{if(Math.hypot(b.x-bl.x,b.y-bl.y)<25){bad.splice(ei,1);bullets.splice(bi,1);money+=100;document.getElementById("money").textContent=money;bad.push({x:Math.random()*W,y:Math.random()*H})}})});
-// Player
-ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.fillStyle="#00ff00";ctx.fillRect(-10,-10,20,20);ctx.fillStyle="#fff";ctx.fillRect(8,-2,14,4);ctx.restore();
-ctx.fillStyle="#fff";ctx.fillText("TU",px-8,py-20);
-requestAnimationFrame(loop);
+function update(){
+if(jx||jy){angle=Math.atan2(jy,jx);let sp=inCar?8:4;px+=Math.cos(angle)*sp;py+=Math.sin(angle)*sp;px=Math.max(20,Math.min(2980,px));py=Math.max(20,Math.min(2980,py))}
+people.forEach(p=>{p.x+=Math.cos(p.dir)*p.speed;p.y+=Math.sin(p.dir)*p.speed;if(Math.random()<.01)p.dir=Math.random()*6});
+enemies.forEach(e=>{if(!e.alive)return;let d=Math.hypot(px-e.x,py-e.y);if(d<300){let a=Math.atan2(py-e.y,px-e.x);e.x+=Math.cos(a)*1.2;e.y+=Math.sin(a)*1.2}if(d<30)hp-=.3});
+if(wanted>0)police.forEach(p=>{let a=Math.atan2(py-p.y,px-p.x);p.x+=Math.cos(a)*3.2;p.y+=Math.sin(a)*3.2;p.siren+=.2;if(Math.hypot(px-p.x,py-p.y)<38)hp-=.4});
+coins.forEach((c,i)=>{c.spin+=.1;if(Math.hypot(c.x-px,c.y-py)<35){coins.splice(i,1);money+=100;coinsGot++;coins.push({x:100+Math.random()*2800,y:100+Math.random()*2800,spin:0});if(coinsGot>=10){money+=500;coinsGot=0;alert("MISSION DONE! +$500");}}});
+bullets.forEach((b,bi)=>{b.x+=Math.cos(b.a)*12;b.y+=Math.sin(b.a)*12;b.life--;if(b.life<=0)bullets.splice(bi,1);enemies.forEach(e=>{if(e.alive&&Math.hypot(e.x-b.x,e.y-b.y)<25){e.hp-=50;if(e.hp<=0){e.alive=false;kills++;money+=200}bullets.splice(bi,1)}})});
+if(hp<=0){alert("GAME OVER! Paise $"+money+" Kills "+kills);location.reload()}
+document.getElementById("money").textContent=money;document.getElementById("hp").textContent=Math.floor(Math.max(0,hp));document.getElementById("want").textContent=wanted;document.getElementById("kills").textContent=kills;document.getElementById("mis").textContent=(10-coinsGot)+" Coins Baki";
 }
+function draw(){
+let camX=px-W/2,camY=py-H/2;
+ctx.fillStyle="#2d5a2d";ctx.fillRect(0,0,W,H);
+ctx.strokeStyle="#1e1e1e";ctx.lineWidth=40;
+for(let i=0;i<=3000;i+=300){ctx.beginPath();ctx.moveTo(i-camX,0);ctx.lineTo(i-camX,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i-camY);ctx.lineTo(W,i-camY);ctx.stroke()}
+builds.forEach(b=>{ctx.fillStyle=b.c;ctx.fillRect(b.x-camX-b.w/2,b.y-camY-b.h/2,b.w,b.h);ctx.strokeStyle="#fff";ctx.strokeRect(b.x-camX-b.w/2,b.y-camY-b.h/2,b.w,b.h)});
+trees.forEach(t=>{ctx.fillStyle="#0a5a0a";ctx.beginPath();ctx.arc(t.x-camX,t.y-camY,t.s,0,7);ctx.fill()});
+coins.forEach(c=>{ctx.fillStyle="#ff0";ctx.beginPath();ctx.arc(c.x-camX,c.y-camY,13+Math.sin(c.spin)*2,0,7);ctx.fill();ctx.fillStyle="#000";ctx.font="bold 12px Arial";ctx.fillText("$",c.x-camX-4,c.y-camY+4)});
+cars.forEach(car=>{ctx.fillStyle=car.color;ctx.fillRect(car.x-camX-22,car.y-camY-11,44,22);ctx.fillStyle="#000";ctx.fillRect(car.x-camX-12,car.y-camY-13,8,5);ctx.fillRect(car.x-camX-12,car.y-camY+8,8,5)});
+people.forEach(p=>{ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x-camX,p.y-camY,10,0,7);ctx.fill()});
+enemies.forEach(e=>{if(!e.alive)return;ctx.fillStyle="red";ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,14,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.fillRect(e.x-camX-5,e.y-camY-5,10,3)});
+police.forEach(p=>{ctx.fillStyle="#00f";ctx.fillRect(p.x-camX-22,p.y-camY-11,44,22);ctx.fillStyle="#fff";ctx.fillRect(p.x-camX-5,p.y-camY-4,10,8)});
+bullets.forEach(b=>{ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(b.x-camX,b.y-camY,5,0,7);ctx.fill()});
+ctx.save();ctx.translate(px-camX,py-camY);ctx.rotate(angle);
+if(inCar){ctx.fillStyle="#0f0";ctx.fillRect(-28,-14,56,28);ctx.fillStyle="#000";ctx.fillRect(-18,-16,9,6);ctx.fillRect(-18,10,9,6);ctx.fillRect(10,-16,9,6);ctx.fillRect(10,10,9,6);ctx.fillStyle="#fff";ctx.fillRect(-5,-8,15,16)}
+else{ctx.fillStyle="#ffdd00";ctx.beginPath();ctx.arc(0,0,16,0,7);ctx.fill();ctx.fillStyle="#000";ctx.fillRect(7,-5,17,4);ctx.fillStyle="#fff";ctx.font="bold 10px Arial";ctx.fillText("AK48",-12,4)}
+ctx.restore();
+ctx.fillStyle="#fff";ctx.font="bold 13px Arial";ctx.fillText(inCar?"🚗 CAR MODE":"🚶 WALK MODE",20,H-12);
+}
+function loop(){if(!started){requestAnimationFrame(loop);return}update();draw();requestAnimationFrame(loop)}
 loop();
 </script></body></html>
